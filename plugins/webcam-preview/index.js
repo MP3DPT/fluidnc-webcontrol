@@ -73,6 +73,9 @@ class CameraStream {
       '-video_size', this.resolution,
       '-framerate', String(STREAM_FPS),
       '-i', this.device,
+      // pass the camera's own MJPEG frames through untouched - re-encoding
+      // 2048x1536 on the Pi costs a lot of CPU and adds a second JPEG pass
+      '-c:v', 'copy',
       '-f', 'mpjpeg',
       '-boundary_tag', BOUNDARY,
       'pipe:1',
@@ -197,7 +200,7 @@ function renderPanelHtml(cameras) {
   body { margin: 0; padding: 0.5rem; background: #111; font-family: system-ui, sans-serif; color: #ddd; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.5rem; height: 100%; }
   figure { margin: 0; position: relative; height: 100%; }
-  img { width: 100%; height: 100%; display: block; border-radius: 0.3rem; background: #000; object-fit: cover; cursor: zoom-in; }
+  img { width: 100%; height: 100%; display: block; border-radius: 0.3rem; background: #000; object-fit: contain; cursor: zoom-in; }
   img:fullscreen { object-fit: contain; background: #000; }
   figcaption {
     position: absolute; left: 0.35rem; bottom: 0.3rem; pointer-events: none;
