@@ -20,3 +20,19 @@ A single USB webcam often exposes more than one `/dev/videoN` node (e.g. `/dev/v
 ## Configuring the plugin
 
 In the app: **Plugins → Webcam Preview → Configure**, enable a camera slot, pick USB or IP as the source, and set the device path (USB) or stream URL (IP). Autofocus and manual focus only apply to USB webcams whose hardware actually supports focus control (e.g. the Logitech StreamCam) — on a fixed-focus camera, those fields simply won't do anything.
+
+## Choosing a resolution
+
+Most small USB camera modules (OV2640, OV3660, OV5640 and similar) have a **4:3 sensor**. On those, the 16:9 sizes (1280×720, 1920×1080) don't show more — the camera crops the top and bottom of the sensor to make them. Pick a **4:3 size** to see the whole field of view:
+
+- **2048×1536** — the full sensor of a 3 MP camera. The best choice for a camera over the bed (aligning work, checking the whole spoilboard).
+- **1024×768** — the same field of view at a quarter of the pixels; lighter on the Pi and on the network.
+- **640×480** — lowest bandwidth.
+
+The plugin passes the camera's own MJPEG frames straight through without re-encoding them (since 0.2.0), so the Pi's CPU barely notices even 2048×1536. This also means the camera must offer the size you pick **in MJPEG**. Check what yours supports on the Pi with:
+
+```bash
+v4l2-ctl -d /dev/video0 --list-formats-ext
+```
+
+and pick a size listed under `MJPG`. If you pick one it doesn't support, the tile won't start.
