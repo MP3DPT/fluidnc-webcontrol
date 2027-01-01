@@ -1,20 +1,20 @@
-# fluidnc-webcontrol v0.4.12
+# fluidnc-webcontrol v0.4.13
 
-The time estimate is gone, replaced by what actually matters: a real job timer, and how long each file took the last time you cut it.
+Keyboard jogging no longer gets stuck behind the Step box or an open side panel.
 
-## Changed: real cutting time instead of an estimate
+## Fixed: the Step box kept the keyboard
 
-The estimate (distance ÷ feed rate) ignored acceleration, so it was badly optimistic on detailed work - a V-carve of thousands of tiny moves showed 3m 54s and really took about 9 minutes. Rather than show a number that can't be trusted, it's removed everywhere (Program tab, the overlay on the toolpath, and the File Manager hover) and replaced with measured time:
+After picking a step size the box stayed focused, so the next PgUp/PgDn or arrow key changed the value in the box instead of moving the machine. It now applies the value and lets go of focus. Re-picking the value already selected works too: while connected, jog keys on the Step box always move the machine.
 
-- **A timer that starts when the job starts**, shown next to the progress percentage while cutting. Time spent paused is not counted.
-- **The real cut time when it finishes** (`Cut time: 9:02`), or `Stopped after …` if you stop it.
-- **Last cut:** the app remembers how long each file really took the last time it ran to completion, and shows it (`Last cut: 9:01`) the next time you load that file. Files are matched by their content, so the same job saved under another name is still recognised. From the second cut onwards you have a real prediction, measured on your own machine.
+Jog keys also keep working after toggling a switch. Text and number fields still keep their own arrow keys while you're typing in them.
 
-The progress percentage and line count are unchanged.
+## Changed: clicking outside closes a side panel
 
-## Changed: a job now finishes when the machine does
+Files, Tools, Plugins, Settings, Logs and About now close when you click anywhere outside them. The click still does what it normally would - pressing a jog button closes the panel and jogs. Anything typed in a field that saves when you leave it (such as the jog step sizes) is saved before the panel closes.
 
-FluidNC acknowledges a line as soon as it is queued, so the stream used to be reported "Complete" while the machine was still cutting the last buffered moves - seconds' worth on a file made of many small segments. A job is now complete only once the controller reports Idle, which is also when the timer stops. In practice the percentage can reach 100% a little before the end, and **Run** becomes available again only once the machine has actually stopped. If the machine alarms or the connection drops during that final stretch, the job ends as an error instead of being recorded as finished.
+## Also included: Webcam Preview 0.2.0
+
+The Webcam Preview plugin gains 4:3 resolutions (up to the full 2048x1536 sensor), passes the camera's MJPEG frames through without re-encoding, and shows the whole frame in its panel. Update it from the **Plugins** panel. It has not been tested on a Pi yet.
 
 ## Upgrading
 
