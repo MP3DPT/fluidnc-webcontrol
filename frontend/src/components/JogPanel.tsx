@@ -62,14 +62,19 @@ export function JogPanel({ disabled, parkReady, machineState, isHomed, workPosit
 
   // Keyboard jogging, matching CNCjs - only while connected, and never
   // while focus is in a text field/select (which need arrow keys for their
-  // own normal behavior, e.g. incrementing a number input).
+  // own normal behavior, e.g. incrementing a number input). Two exceptions,
+  // neither of which has any use for these keys: checkboxes (the switches),
+  // and the Step select - it drops focus on change, but re-picking the value
+  // already selected fires no change event and would leave it focused.
   useEffect(() => {
     if (disabled) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
       const tag = target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+      if (tag === 'TEXTAREA' || target?.isContentEditable) return;
+      if (tag === 'INPUT' && (target as HTMLInputElement).type !== 'checkbox') return;
+      if (tag === 'SELECT' && !target?.dataset.jogKeys) return;
       if (e.ctrlKey || e.altKey || e.metaKey) return;
 
       const unit = KEY_JOG_MAP[e.key];
@@ -126,7 +131,14 @@ export function JogPanel({ disabled, parkReady, machineState, isHomed, workPosit
         <div className="row jog-rate-row">
           <label className="field-step">
             Step
-            <select value={step} onChange={(e) => setStep(Number(e.target.value))}>
+            <select
+              data-jog-keys="true"
+              value={step}
+              onChange={(e) => {
+                setStep(Number(e.target.value));
+                e.target.blur();
+              }}
+            >
               {stepSizes.map((s) => (
                 <option key={s} value={s}>
                   {s} mm
